@@ -88,7 +88,7 @@ def main():
         #    Post and pin the standard "Day 1" lesson - and the ditto the "short video"
         #       --> short-video and videos are now incorporated to the main day post
         clear_all_pinned(subreddit)
-        pin_title(subreddit, "PLEASE READ THIS FIRST! HOW THIS WORKS & FAQ")
+        pin_title(subreddit, "You should probably read this first: how it works and FAQ")
         #   Abolishing deleting posts: working on lock/archiving
         #   and "Day 0" posts for the benefit of the new 'intake'...
         #   REMODELING OF DAY ZERO - keep it simple and use only 3 main methods,
@@ -105,7 +105,7 @@ def main():
         #    Repost "HOW THIS WORKS" text. Don't pin, cos only two can be at a time
         clear_all_pinned(subreddit)
         get_post_pin_file(subreddit, "how-this-works.md")
-        pin_title(subreddit, "PLEASE READ THIS FIRST! HOW THIS WORKS & FAQ")
+        pin_title(subreddit, "You should probably read this first: how it works and FAQ")
         get_post_pin_day(subreddit, day_num)
 
         #   calculate the start of the next course, and post a message about that
@@ -118,7 +118,7 @@ def main():
 
         #   retrive, post and pin today's lesson as normal
         clear_all_pinned(subreddit)
-        pin_title(subreddit, "PLEASE READ THIS FIRST! HOW THIS WORKS & FAQ")
+        pin_title(subreddit, "You should probably read this first: how it works and FAQ")
         get_post_pin_day(subreddit, day_num)
 
         # UPDATE JULY 2023: removing adverts because Reddit is now a dumpster fire
@@ -150,7 +150,7 @@ def main():
 
         #   retrive, post and pin today's lesson as normal
         clear_all_pinned(subreddit)
-        pin_title(subreddit, "PLEASE READ THIS FIRST! HOW THIS WORKS & FAQ")
+        pin_title(subreddit, "You should probably read this first: how it works and FAQ")
         get_post_pin_day(subreddit, day_num)
         get_post_file(subreddit, "21.md")
 
@@ -161,7 +161,7 @@ def main():
     else:
         #   a 'normal' weekday...
         clear_all_pinned(subreddit)
-        pin_title(subreddit, "PLEASE READ THIS FIRST! HOW THIS WORKS & FAQ")
+        pin_title(subreddit, "You should probably read this first: how it works and FAQ")
         get_post_pin_day(subreddit, day_num)
         #   Abolishing deleting posts: working on lock/archiving
 
