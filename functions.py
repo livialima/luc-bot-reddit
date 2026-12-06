@@ -3,6 +3,7 @@
 
 import datetime
 import praw
+import re
 import time
 import requests
 from settings import *
@@ -106,6 +107,43 @@ def start_of_next(thisdate):
     # e.g. "2 November 2020"
     return(start_date_of_next)
 
+SITE_URL = "https://linuxupskillchallenge.org/"
+RAW_URL = "https://raw.githubusercontent.com/livialima/linuxupskillchallenge/main/docs/"
+MARKDOWN_LINK = re.compile(r"(!?\[[^\]]*\])\(([^)\s]+)\)")
+FRONT_MATTER = re.compile(r"\A---\s*\n.*?\n---\s*\n", re.DOTALL)
+
+
+def strip_front_matter(text):
+    """Remove the YAML block Hugo uses at the top of every page."""
+    return FRONT_MATTER.sub("", text, count=1)
+
+
+def absolutize_links(body):
+    """
+    Turn relative links into absolute Linux Upskill Challenge links.
+
+    The Hugo site renders relative links as /03/, which works on the
+    website, but Reddit resolves them against the post URL instead.
+    """
+    def replace(match):
+        prefix, target = match.group(1), match.group(2)
+        if target.startswith(("http://", "https://", "//", "#", "mailto:", "tel:")):
+            return match.group(0)
+
+        path, separator, anchor = target.partition("#")
+        if path.startswith("./"):
+            path = path[2:]
+        path = path.lstrip("/")
+        if path.endswith(".md"):
+            path = path[:-3]
+        if path and not path.endswith("/") and "." not in path.rsplit("/", 1)[-1]:
+            path += "/"
+
+        return f"{prefix}({SITE_URL}{path}{separator}{anchor})"
+
+    return MARKDOWN_LINK.sub(replace, body)
+
+
 def get_day(daynum):
     """
     Works out the filename for the day's lesson, then
@@ -122,18 +160,20 @@ def get_file(filename):
     format, then splits the title text off and tidies it - and returns
     both it and the now-trimmed body as a list.
     """
-    starturl = "https://raw.githubusercontent.com/livialima/linuxupskillchallenge/main/docs/"
-    url = starturl + filename
-    r = requests.get(url, allow_redirects=True)
+    url = RAW_URL + filename
+    r = requests.get(url, allow_redirects=True, timeout=30)
+    r.raise_for_status()
     #   comes back as type 'bytes', which we convert to string
     contents = r.content
     strcontent = contents.decode("utf-8")
-    #   mkdocs features are everything before the leading "# " of the title...
+    #   drop the Hugo front matter before the leading "# " of the title...
+    strcontent = strip_front_matter(strcontent)
     full_file = strcontent.partition("# ")[2]
     #   title line is everything before the newline...
     title = full_file.partition("\n")[0]
     #   ...and the body is everything after.
     body = full_file.partition("\n")[2]
+    body = absolutize_links(body)
     return [title, body]
 
 
@@ -143,9 +183,9 @@ def get_advert_file(filename):
     format, then splits the title text off and tidies it - and returns
     both it and the now-trimmed body as a list.
     """
-    starturl = "https://raw.githubusercontent.com/livialima/linuxupskillchallenge/main/docs/"
-    url = starturl + filename
-    r = requests.get(url, allow_redirects=True)
+    url = RAW_URL + filename
+    r = requests.get(url, allow_redirects=True, timeout=30)
+    r.raise_for_status()
     #   comes back as type 'bytes', which we convert to string
     contents = r.content
     strcontent = contents.decode("utf-8")
@@ -155,6 +195,7 @@ def get_advert_file(filename):
     body = strcontent.partition("\n")[2]
     #   and then we trim the leading "TITLE: " off the title...
     title = title.partition("TITLE: ")[2]
+    body = absolutize_links(body)
     return [title, body]
 
 def insert_backlink(sr, body, day_num):
